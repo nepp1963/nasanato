@@ -450,12 +450,23 @@
           </svg>
         </button>
 
-        <input
-          id="ask-map-input"
-          type="text"
-          placeholder="Say or type e.g. 'Rizal Monument' or 'Tanza Cavite'..."
-          class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        />
+        <div class="relative flex-1 min-w-0 flex items-center">
+          <input
+            id="ask-map-input"
+            type="text"
+            oninput="syncAskMapClearButton()"
+            placeholder="Say or type e.g. 'Rizal Monument' or 'Tanza Cavite'..."
+            class="w-full min-w-0 rounded-2xl border border-slate-300 pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            id="btn-clear-ask-map"
+            type="button"
+            onclick="clearAskMapInput()"
+            aria-label="Clear search query"
+            title="Clear query"
+            class="hidden absolute right-2.5 w-6 h-6 rounded-full bg-slate-200/85 hover:bg-slate-300 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs font-extrabold transition"
+          >✕</button>
+        </div>
 
         <button
           type="submit"
@@ -1507,8 +1518,24 @@
       toggleModal('modal-ask-map', true);
       setTimeout(() => {
         const input = document.getElementById('ask-map-input');
+        syncAskMapClearButton();
         if (input) input.focus();
       }, 100);
+    }
+
+    function syncAskMapClearButton() {
+      const input = document.getElementById('ask-map-input');
+      const clearBtn = document.getElementById('btn-clear-ask-map');
+      if (!input || !clearBtn) return;
+      clearBtn.classList.toggle('hidden', input.value.length === 0);
+    }
+
+    function clearAskMapInput() {
+      const input = document.getElementById('ask-map-input');
+      if (!input) return;
+      input.value = '';
+      syncAskMapClearButton();
+      input.focus();
     }
 
     function initSpeechRecognition() {
@@ -1527,6 +1554,7 @@
       speechRecognition.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         document.getElementById('ask-map-input').value = transcript;
+        syncAskMapClearButton();
         executeSilentJump(transcript);
       };
       speechRecognition.onerror = () => {
@@ -1562,6 +1590,7 @@
       const q = input.value.trim();
       if (!q) return;
       input.value = '';
+      syncAskMapClearButton();
       executeSilentJump(q);
     }
 
